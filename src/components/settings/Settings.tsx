@@ -16,9 +16,9 @@ type DataType = {
   email: string;
 };
 
-type ResType = {
-  data: DataType;
-};
+// type ResType = {
+//   data: DataType;
+// };
 
 const Settings = () => {
   const [data, setData] = useState<DataType>({
@@ -37,31 +37,38 @@ const Settings = () => {
   const [show, setShow] = useState(false);
   const { width } = useWindowSize()
 
-  useEffect(() => {
-    api.get("/info").then((res) => {
-      setData(res.data[0]);
-      setStr(data.name + " " + data.surname);
-      setPlace(data.place);
-      setTel(data.tel);
-      setEmail(data.email);
-    });
-  }, [data.email, data.name, data.place, data.surname, data.tel, show]);
+useEffect(() => {
+  api.get("/").then((res) => {
+    const admin = res.data[0];
 
-  const data3 = {
-    name: str.split(" ", 1)[0],
-    surname: str.split(" ", 2)[1],
-    place: place,
-    tel: tel,
-    email: email,
-  };
+    setData(admin);
+    setStr(admin.name + " " + admin.surname);
+    setPlace(admin.place);
+    setTel(admin.tel);
+    setEmail(admin.email);
+  });
+}, [show]);
+
+const nameParts = str.trim().split(/\s+/);
+
+const data3 = {
+  name: nameParts[0] || "",
+  surname: nameParts.slice(1).join(" "),
+  place,
+  tel,
+  email,
+};
   
-  const edit = () => {
-    setShow(false);
+const edit = async () => {
+  try {
+    const res = await api.put("/settings", data3);
 
-    api.put("/settings", data3).then((res: ResType) => {
-      setData(res.data);
-    });
-  };
+    setData(res.data);
+    setShow(false);
+  } catch (error: any) {
+    console.log("ERROR:", error.response?.data || error.message);
+  }
+};
 
   return (
     <div className={styles.body}>
